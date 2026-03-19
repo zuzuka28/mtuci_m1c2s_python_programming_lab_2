@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}API Documentation{% endblock %}
+
+{% block content %}
+<h1 class="h3 mb-1">API Documentation</h1>
+<p class="text-muted mb-3">
+  All endpoints require the <code>X-API-Key</code> header.<br>
+  Default key (development): <code>changeme-secret-api-key</code>
+</p>
+
+<!-- Swagger UI -->
+<div id="swagger-ui"></div>
+
+<link rel="stylesheet" href="https://unpkg.com/swagger-ui-dist@5/swagger-ui.css">
+<script src="https://unpkg.com/swagger-ui-dist@5/swagger-ui-bundle.js"></script>
+<script>
+  SwaggerUIBundle({
+    spec: {{ spec | safe }},
+    dom_id: '#swagger-ui',
+    presets: [SwaggerUIBundle.presets.apis, SwaggerUIBundle.SwaggerUIStandalonePreset],
+    layout: 'BaseLayout',
+    deepLinking: true,
+  });
+</script>
+{% endblock %}

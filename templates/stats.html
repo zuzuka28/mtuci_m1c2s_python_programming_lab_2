@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}Blog Statistics{% endblock %}
+
+{% block content %}
+<h1 class="h3 mb-4">Statistics</h1>
+
+<div class="row g-3 mb-4">
+  <div class="col-sm-4">
+    <div class="card text-center h-100">
+      <div class="card-body">
+        <div class="display-4 fw-bold text-primary">{{ stats.total }}</div>
+        <div class="text-muted">Total Posts</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-sm-4">
+    <div class="card text-center h-100">
+      <div class="card-body">
+        <div class="display-4 fw-bold text-success">{{ stats.published }}</div>
+        <div class="text-muted">Published</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-sm-4">
+    <div class="card text-center h-100">
+      <div class="card-body">
+        <div class="display-4 fw-bold text-secondary">{{ stats.drafts }}</div>
+        <div class="text-muted">Drafts</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<table class="table table-bordered w-auto">
+  <tbody>
+    <tr>
+      <th>Oldest post</th>
+      <td>{{ stats.oldest[:16] if stats.oldest else '—' }}</td>
+    </tr>
+    <tr>
+      <th>Newest post</th>
+      <td>{{ stats.newest[:16] if stats.newest else '—' }}</td>
+    </tr>
+  </tbody>
+</table>
+
+<a href="{{ url_for('index') }}" class="btn btn-link">Back to Home</a>
+{% endblock %}

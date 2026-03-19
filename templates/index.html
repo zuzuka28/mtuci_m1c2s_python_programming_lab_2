@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% block title %}Blog — Home{% endblock %}
+
+{% block content %}
+<div class="row mb-3">
+  <div class="col-md-8">
+    <h1 class="h3">Posts</h1>
+  </div>
+  <div class="col-md-4 text-md-end">
+    <a href="{{ url_for('create') }}" class="btn btn-primary btn-sm">+ New Post</a>
+  </div>
+</div>
+
+<!-- Search & sort -->
+<form method="GET" action="{{ url_for('index') }}" class="row g-2 mb-4">
+  <div class="col-sm-7">
+    <input type="text" class="form-control" name="q" value="{{ q }}" placeholder="Search posts…">
+  </div>
+  <div class="col-sm-3">
+    <select class="form-select" name="sort">
+      <option value="created_desc" {% if sort == 'created_desc' %}selected{% endif %}>Newest first</option>
+      <option value="created_asc"  {% if sort == 'created_asc'  %}selected{% endif %}>Oldest first</option>
+      <option value="title_asc"    {% if sort == 'title_asc'    %}selected{% endif %}>Title A–Z</option>
+      <option value="title_desc"   {% if sort == 'title_desc'   %}selected{% endif %}>Title Z–A</option>
+    </select>
+  </div>
+  <div class="col-sm-2">
+    <button type="submit" class="btn btn-outline-secondary w-100">Search</button>
+  </div>
+</form>
+
+{% if posts %}
+  {% for post in posts %}
+    <div class="card post-card mb-3">
+      <div class="card-body">
+        <div class="d-flex justify-content-between align-items-start">
+          <h5 class="card-title mb-1">
+            <a href="{{ url_for('post', post_id=post['id']) }}" class="text-decoration-none text-dark">
+              {{ post['title'] }}
+            </a>
+          </h5>
+          {% if not post['published'] %}
+            <span class="badge bg-secondary ms-2">Draft</span>
+          {% endif %}
+        </div>
+        <p class="card-text text-muted small mb-2">{{ post['created'][:16] if post['created'] }}</p>
+        <p class="card-text">{{ post['content'][:200] }}{% if post['content']|length > 200 %}…{% endif %}</p>
+        <a href="{{ url_for('post', post_id=post['id']) }}" class="btn btn-sm btn-outline-primary">Read more</a>
+        <a href="{{ url_for('edit', id=post['id']) }}" class="btn btn-sm btn-outline-secondary ms-1">Edit</a>
+      </div>
+    </div>
+  {% endfor %}
+
+  <!-- Pagination -->
+  {% if total_pages > 1 %}
+    <nav aria-label="Page navigation">
+      <ul class="pagination justify-content-center">
+        <li class="page-item {% if page == 1 %}disabled{% endif %}">
+          <a class="page-link" href="{{ url_for('index', page=page-1, q=q, sort=sort) }}">Previous</a>
+        </li>
+        {% for p in range(1, total_pages + 1) %}
+          <li class="page-item {% if p == page %}active{% endif %}">
+            <a class="page-link" href="{{ url_for('index', page=p, q=q, sort=sort) }}">{{ p }}</a>
+          </li>
+        {% endfor %}
+        <li class="page-item {% if page == total_pages %}disabled{% endif %}">
+          <a class="page-link" href="{{ url_for('index', page=page+1, q=q, sort=sort) }}">Next</a>
+        </li>
+      </ul>
+    </nav>
+  {% endif %}
+
+{% else %}
+  <div class="alert alert-secondary">
+    No posts found.
+    {% if q %}<a href="{{ url_for('index') }}">Clear search</a>{% endif %}
+  </div>
+{% endif %}
+{% endblock %}

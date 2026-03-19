@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}{{ post['title'] }}{% endblock %}
+
+{% block content %}
+<article class="card">
+  <div class="card-body">
+    <div class="d-flex justify-content-between align-items-center mb-2">
+      <h1 class="h2 mb-0">{{ post['title'] }}</h1>
+      {% if not post['published'] %}
+        <span class="badge bg-secondary">Draft</span>
+      {% endif %}
+    </div>
+    <p class="text-muted small">{{ post['created'][:16] if post['created'] }}</p>
+    <hr>
+    <div class="blog-content">
+      {{ post['content'] }}
+    </div>
+  </div>
+</article>
+
+<div class="mt-3 d-flex gap-2">
+  <a href="{{ url_for('edit', id=post['id']) }}" class="btn btn-outline-secondary">Edit</a>
+
+  <!-- Delete button triggers confirmation modal -->
+  <button type="button" class="btn btn-outline-danger" data-bs-toggle="modal" data-bs-target="#deleteModal">
+    Delete
+  </button>
+
+  <a href="{{ url_for('index') }}" class="btn btn-link">Back</a>
+</div>
+
+<!-- Delete confirmation modal -->
+<div class="modal fade" id="deleteModal" tabindex="-1" aria-labelledby="deleteModalLabel" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="deleteModalLabel">Confirm deletion</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        Are you sure you want to delete <strong>{{ post['title'] }}</strong>? This action cannot be undone.
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+        <form method="POST" action="{{ url_for('delete', id=post['id']) }}" class="d-inline">
+          <button type="submit" class="btn btn-danger">Delete</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
